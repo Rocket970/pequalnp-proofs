@@ -2,10 +2,6 @@ import PEqualNP.Defs
 
 namespace PEqualNP.Outside.L_meta_73490
 
--- Monotone 2-input AND/OR bipartite-graph lower-bound engine (v2, direct 25-bit/36-bit words).
--- Live-set and canonical-search lemmas adapted from the repository's merged proofs
--- L_meta_10123 / L_meta_9181 / L_meta_1449 and 8-vertex v5 (Apache-2.0).
-
 def NR : ℕ := 5
 def NC : ℕ := 5
 def NCELLS : ℕ := 25
@@ -428,7 +424,6 @@ lemma front_ord {R : ℕ → ℕ} (hRle : ∀ x, R x ≤ 15) (hRinj : ∀ x y, R
       · have har : R a = 0 ∨ R b = 0 := by by_contra hc; push Not at hc; exact hW hc
         exact Or.inr (swap_xy (har.imp id Or.inl))
 
--- Projections & Min.const
 lemma and_op (d : Bool) (a b n : ℕ) : op d a b &&& n = op d (a &&& n) (b &&& n) := by
   apply Nat.eq_of_testBit_eq; intro i
   cases d <;> simp [op_bit] <;> grind
@@ -533,7 +528,6 @@ lemma Min.proper {m tg k : ℕ} (hT : tg &&& m = tg) (hT0 : tg ≠ 0) (hT1 : tg 
     exact h.2 q (by omega) hs
   exact ⟨fun h0 => key 0 h0 (Or.inl (by simp)), fun h1 => key m h1 (Or.inr (by simp))⟩
 
--- Exact (t, f) separation, uniqueness, and conflict graph coloring (chrom)
 def Sep (w t f : ℕ) : Prop := w.testBit t = true ∧ w.testBit f = false
 
 lemma op_sep {d : Bool} {a b t f : ℕ} (h : Sep (op d a b) t f) : Sep a t f ∨ Sep b t f := by
@@ -835,7 +829,6 @@ lemma chrom {m tg tm fm k : ℕ} {S : Finset ℕ}
 
 end CoreTheory
 
--- Packed 6-bit lane arithmetic (base 64 = 2^6, guard 32, supports K <= 31!)
 section Packed
 
 def pk : ℕ → (ℕ → ℕ) → ℕ
@@ -966,7 +959,6 @@ lemma pk_guard_eq {n : ℕ} {f : ℕ → ℕ} (hf : ∀ j < n, f j < 64) :
 
 end Packed
 
--- Fast Pure-Recursor Evaluator
 structure W where
   tt : ℕ
   aux : ℕ
@@ -1001,7 +993,6 @@ def gkeyF (ra rb : ℕ) (d : Bool) : ℕ :=
 
 def hb (H k : ℕ) : Bool := Nat.beq (Nat.land (Nat.shiftRight H k) 1) 1
 
--- mode = false (|T| <= |F|): w.aux = (~w.tt) & fm, scanT over tBits
 def scanT (tb : ℕ) (v : List W) (z1 z2 : ℕ) (k : ℕ → ℕ → Bool) : Bool :=
   List.rec (motive := fun _ => ℕ → ℕ → Bool) k
     (fun w _ ih z1 z2 =>
@@ -1048,7 +1039,6 @@ def mkXsT (ufs : List UF) (v : List W) (k : List X → Bool) : Bool :=
         ih fun rest => k (⟨w, x, y⟩ :: rest))
     v k
 
--- mode = true (|F| < |T|): w.aux = w.tt & tm, scanF over fBits
 def scanF (fb : ℕ) (v : List W) (o1 o2 : ℕ) (k : ℕ → ℕ → Bool) : Bool :=
   List.rec (motive := fun _ => ℕ → ℕ → Bool) k
     (fun w _ ih o1 o2 =>
@@ -1465,7 +1455,6 @@ def chk (Q : List (ℕ × ℕ)) (mz K H1 H2 ph2 : ℕ) : Bool :=
 
 end FastEval
 
--- Shard coverage checker
 def allKeys : List ℕ :=
   ((List.range MAXR).flatMap fun i =>
     (List.range MAXR).flatMap fun j =>
@@ -1476,10 +1465,6 @@ def mFull (M : List (ℕ × ℕ × ℕ)) : Bool :=
     M.any (fun p => hb p.1 k1 && Nat.beq p.2.1 FF && Nat.beq p.2.2 1) ||
     (M.any (fun p => hb p.1 k1 && Nat.beq p.2.2 1) &&
      allKeys.all fun k2 => Nat.ble k2 k1 || M.any (fun p => hb p.1 k1 && hb p.2.1 k2))
-
-
-
--- Part 2: Soundness of FastEval, 2-level shard coverage, projection lemmas, and circuit bridge
 
 section Soundness
 
@@ -1604,12 +1589,10 @@ lemma Rep.mem {v : List W} {S : Finset ℕ} (h : Rep v S) {x : ℕ} : x ∈ S �
 lemma Rep.card {v : List W} {S : Finset ℕ} (h : Rep v S) : S.card = v.length := by
   rw [← h.2, List.toFinset_card_of_nodup h.1, List.length_map]
 
-
 def XOk (tm fm : ℕ) (S : Finset ℕ) (a : X) : Prop :=
   (∀ t, a.x.testBit t = true ↔ ∃ f, TF tm fm t f ∧ Uq S a.w.tt t f) ∧
   (∀ f, a.y.testBit f = true ↔ ∃ t, TF tm fm t f ∧ Uq S a.w.tt t f)
 
--- Mode false (T-side scan)
 lemma scanT_spec (fm t : ℕ) (v : List W) (haux : ∀ w ∈ v, w.aux = auxOf false fm w.tt)
     (hnd : (v.map W.tt).Nodup) :
     ∀ (z1 z2 : ℕ) (k : ℕ → ℕ → Bool),
@@ -1949,7 +1932,6 @@ lemma wireXYT_spec {tm fm : ℕ} {S : Finset ℕ} {w : W} (_hwS : w.tt ∈ S)
               · rw [hutb, inj_shl] at htb'; subst htb'; exact Or.inl (Or.inr ⟨huf, hsep⟩)
               · exact Or.inr ⟨u', hu', t', htb', huf, hsep⟩
 
--- Mode true (F-side scan)
 lemma scanF_spec (tm f : ℕ) (v : List W) (haux : ∀ w ∈ v, w.aux = auxOf true tm w.tt)
     (hnd : (v.map W.tt).Nodup) :
     ∀ (o1 o2 : ℕ) (k : ℕ → ℕ → Bool),
@@ -2424,7 +2406,6 @@ lemma withXs_spec {mz tm fm : ℕ} (hmz : mz < 2 ^ NCELLS) (htm_eq : tm = Nat.la
     simp only [hbu]; rw [hset] at hok
     exact mkXsF_spec hok v k fun w hw => ⟨hrep.mem.2 ⟨w, hw, rfl⟩, haux w hw⟩
 
--- Soundness of hit, rect, bipStar, hasK4Inc, tst
 lemma hit_ht {tm fm : ℕ} {S : Finset ℕ} {a b : X}
     (ha : XOk tm fm S a) (hb : XOk tm fm S b) (h : hit a b = true) : Ht tm fm S a.w.tt b.w.tt := by
   unfold hit at h; rw [bR, bR] at h
@@ -2518,9 +2499,6 @@ lemma appX_mem {x y : List X} {e : X} : e ∈ appX x y ↔ e ∈ x ∨ e ∈ y :
   induction x with
   | nil => simp [appX]
   | cons a x ih => change e ∈ a :: appX x y ↔ _; simp only [List.mem_cons, ih, or_assoc]
-
-
--- Part 2b: Graph pruning soundness (bipStar, hasK4Inc, NK, tst_sound)
 
 lemma nodup_map_inj {α β : Type} {f : α → β} {L : List α} (h : (L.map f).Nodup) :
     ∀ a ∈ L, ∀ b ∈ L, f a = f b → a = b := by
@@ -3169,8 +3147,6 @@ lemma tst_sound {mz tm fm k k' : ℕ} (htm : tm = T &&& mz) (hfm : fm = mz ^^^ t
       · exact Or.inl rfl
       · rw [List.append_nil] at htwo
         exact Or.inr ⟨rfl, by omega, nk_ok htm hfm hrep hmap hxok hm (by omega) htwo⟩
-
--- Part 2c: Packed state invariant, gate soundness, search soundness, shard coverage, Imp, and circuit bridge
 
 def isPk (n x : ℕ) : Prop := ∀ i, x.testBit i = true → i % 6 = 0 ∧ i / 6 < n
 
@@ -4408,7 +4384,6 @@ lemma topC_sound {R : ℕ → ℕ} (hRle : ∀ x, R x ≤ MAXR) (hR15 : MAXR ≤
 
 end SoundSearch
 
--- anySub, avl, rIdx, Imp, imp_of_chk, imp_inherit
 lemma anySub_false {g K : ℕ} {P : List ℕ} (hg : g = pk P.length (fun _ => 32)) :
     ∀ (v : List W) (n : ℕ) (b : ℕ → ℕ) (acc : List W) (h : ℕ → List W → Bool),
     (∀ w ∈ v, WOk P w) → (∀ j < P.length, b j ≤ 31) →
@@ -4773,7 +4748,7 @@ theorem imp_of_chk {Q : List (ℕ × ℕ)} {mz K : ℕ} {M : List (ℕ × ℕ ×
     | stop =>
       obtain ⟨w, hw, he⟩ := hS0_WZ (by simp : tm ∈ ({tm} : Finset ℕ))
       exact hraw w hw he
-  -- Set up Ctx and v = avl ...
+
   set mode := Nat.blt (mkBits fm).length (mkBits tm).length
   set dom := bif mode then tm else fm
   set P := Q.map Prod.fst
@@ -4889,7 +4864,6 @@ theorem imp_of_chk {Q : List (ℕ × ℕ)} {mz K : ℕ} {M : List (ℕ × ℕ ×
 
 end Soundness
 
--- Exact Monotone2 / Represents Circuit Bridge (direct NR x NC truth table in Nat)
 section Bridge
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
